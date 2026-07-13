@@ -53,12 +53,25 @@ console.log(`\n🔑 Initialized API key pool with ${API_KEYS.length} key(s).`);
 
 let currentKeyIndex = 0;
 
+/**
+ * Rotates the API key pool index to the next available key.
+ * @returns {number} The updated current key index.
+ */
 function getNextKeyIndex() {
   currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length;
   return currentKeyIndex;
 }
 
-// Global runWithRetry wrapper to handle rate limit exhaustion (429) across all endpoints and models
+/**
+ * Executes a Gemini model operation with automatic key rotation and model failover retry logic.
+ * Cycles through the API key pool first. If a model fails entirely across all keys, 
+ * downscales/fails over to alternative lightweight models in the modelsToTry array.
+ * 
+ * @param {Function} operation - The async callback function executing the Gemini action.
+ * @param {boolean} [isJson=false] - Whether to request the model response in JSON mode.
+ * @returns {Promise<any>} Resolves with the result of the successfully executed operation callback.
+ * @throws {Error} Throws if all keys and fallback models are completely exhausted.
+ */
 async function runWithRetry(operation, isJson = false) {
   const modelsToTry = [
     'gemini-2.0-flash',
@@ -661,6 +674,11 @@ const CACHE_CFG = {
   },
 };
 
+/**
+ * Reads and parses cached JSON data from disk.
+ * @param {string} file - Absolute file path to cache target.
+ * @returns {Object|null} Parses cached payload or returns null if missing/malformed.
+ */
 function readCache(file) {
   try {
     if (!fs.existsSync(file)) return null;
@@ -668,17 +686,34 @@ function readCache(file) {
   } catch { return null; }
 }
 
+/**
+ * Checks if the cached payload is still within its TTL timeframe.
+ * @param {Object} cache - Loaded cache container with fetchedAt timestamp.
+ * @param {number} ttlMin - Time-to-live parameter in minutes.
+ * @returns {boolean} True if the cache is still fresh, false otherwise.
+ */
 function isFresh(cache, ttlMin) {
   if (!cache?.fetchedAt) return false;
   return (Date.now() - new Date(cache.fetchedAt).getTime()) < ttlMin * 60_000;
 }
 
+/**
+ * Writes data payload to disk as JSON along with the current fetch timestamp.
+ * @param {string} file - Absolute file path to cache target.
+ * @param {Object} data - Raw data payload to store.
+ * @returns {string} The ISO string timestamp when the data was saved.
+ */
 function saveCache(file, data) {
   const payload = { fetchedAt: new Date().toISOString(), data };
   fs.writeFileSync(file, JSON.stringify(payload, null, 2), 'utf8');
   return payload.fetchedAt;
 }
 
+/**
+ * Calculates the exact age of a cached entry in minutes.
+ * @param {Object} cache - Loaded cache container with fetchedAt timestamp.
+ * @returns {number|null} The age in minutes, or null if cache is invalid.
+ */
 function cacheAge(cache) {
   if (!cache?.fetchedAt) return null;
   return Math.round((Date.now() - new Date(cache.fetchedAt).getTime()) / 60_000);
