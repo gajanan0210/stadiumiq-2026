@@ -4,12 +4,37 @@ const cors = require('cors');
 const path = require('path');
 const https = require('https');
 const fs   = require('fs');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const app = express();
+
+// Secure Express headers (allow fonts, styles and CDN scripts)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://cdnjs.cloudflare.com", "https://kit.fontawesome.com", "https://ka-f.fontawesome.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://ka-f.fontawesome.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "https://ka-f.fontawesome.com"],
+      connectSrc: ["'self'", "https://api.open-meteo.com", "https://generativelanguage.googleapis.com", "https://ka-f.fontawesome.com"],
+      imgSrc: ["'self'", "data:", "https://*"],
+    }
+  }
+}));
+
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Rate limiter: 100 requests per minute per IP to secure endpoints
+const limiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 100,
+  message: { error: 'Too many requests from this IP, please try again after 60 seconds.' }
+});
+app.use('/api/', limiter);
 
 // ── Gemini Setup (with multi-key fallback) ────────────────────────────────────
 const rawKeys = [];
@@ -893,9 +918,10 @@ app.get('*', (req, res) => {
 });
 
 // ── Start Server ──────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`
 ╔══════════════════════════════════════════════╗
 ║   🏟️  StadiumIQ 2026 — Operations AI         ║
 ║   FIFA World Cup 2026 Intelligence Platform  ║
@@ -904,5 +930,8 @@ app.listen(PORT, () => {
 ║   Model    : gemini-2.0-flash                ║
 ║   Endpoints: 10 AI-powered APIs              ║
 ╚══════════════════════════════════════════════╝
-  `);
-});
+    `);
+  });
+}
+
+module.exports = app;

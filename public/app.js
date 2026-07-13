@@ -279,8 +279,12 @@ async function loadWeather() {
 
 // ── 1. Fan Assistant Chat ─────────────────────────────────
 function selectLang(btn, lang) {
-  document.querySelectorAll('.lang-chip').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.lang-chip').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   selectedLang = lang;
 }
 
@@ -602,8 +606,12 @@ async function analyzeCrowd() {
 
 // ── 4. Transport Planner ──────────────────────────────────
 function selectTransport(btn) {
-  document.querySelectorAll('.transport-opt').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.transport-opt').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   selectedTransportMode = btn.dataset.mode;
 }
 
@@ -638,8 +646,12 @@ async function planTransport() {
 
 // ── 5. Accessibility ──────────────────────────────────────
 function selectNeed(btn) {
-  document.querySelectorAll('.need-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.need-card').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   selectedNeed = btn.dataset.need;
 }
 
@@ -732,14 +744,22 @@ async function getSustainability() {
 
 // ── 7. Operations Command ─────────────────────────────────
 function selectIncident(btn) {
-  document.querySelectorAll('.incident-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.incident-card').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   selectedIncident = btn.dataset.incident;
 }
 
 function selectSeverity(btn) {
-  document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.sev-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   selectedSeverity = btn.dataset.sev;
 }
 
@@ -779,8 +799,12 @@ async function getOperations() {
 
 // ── 8. Volunteer Hub ──────────────────────────────────────
 function selectRole(btn) {
-  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.role-card').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   selectedRole = btn.dataset.role;
 }
 
