@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StadiumIQ 2026 — FIFA World Cup AI Operations Platform</title>
+  <meta name="description" content="GenAI-powered stadium operations and fan experience platform for FIFA World Cup 2026. Real-time crowd intelligence, multilingual fan assistant, smart navigation, and operational decision support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ── Sidebar ─────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-futbol"></i></div>
+        <div class="logo-text">
+          <span class="logo-main">StadiumIQ</span>
+          <span class="logo-sub">FIFA WC 2026</span>
+        </div>
+      </div>
+
+      <div class="sidebar-venue">
+        <div class="venue-dot"></div>
+        <div class="venue-info">
+          <span class="venue-name">MetLife Stadium</span>
+          <span class="venue-status">LIVE — Match Day</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+        <a href="#" class="nav-item active" id="nav-dashboard" onclick="showPanel('dashboard')" aria-label="Dashboard">
+          <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+        </a>
+        <div class="nav-group-label">FAN EXPERIENCE</div>
+        <a href="#" class="nav-item" id="nav-fan-assistant" onclick="showPanel('fan-assistant')" aria-label="Fan Assistant">
+          <i class="fas fa-robot"></i><span>AI Fan Assistant</span>
+          <span class="nav-badge">8 langs</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-navigation" onclick="showPanel('navigation')" aria-label="Navigation">
+          <i class="fas fa-map-location-dot"></i><span>Smart Navigation</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-transport" onclick="showPanel('transport')" aria-label="Transport Planner">
+          <i class="fas fa-train-subway"></i><span>Transport Planner</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-accessibility" onclick="showPanel('accessibility')" aria-label="Accessibility">
+          <i class="fas fa-universal-access"></i><span>Accessibility Hub</span>
+        </a>
+        <div class="nav-group-label">OPERATIONS</div>
+        <a href="#" class="nav-item" id="nav-crowd" onclick="showPanel('crowd')" aria-label="Crowd Intelligence">
+          <i class="fas fa-users-viewfinder"></i><span>Crowd Intelligence</span>
+          <span class="nav-badge live">LIVE</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-operations" onclick="showPanel('operations')" aria-label="Operations Command">
+          <i class="fas fa-shield-halved"></i><span>Operations Command</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-volunteer" onclick="showPanel('volunteer')" aria-label="Volunteer Hub">
+          <i class="fas fa-hands-helping"></i><span>Volunteer Hub</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-sustainability" onclick="showPanel('sustainability')" aria-label="Sustainability">
+          <i class="fas fa-leaf"></i><span>Sustainability</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ai-status">
+          <div class="ai-dot"></div>
+          <span>Gemini AI — Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Mobile Topbar ───────────────────────────── -->
+    <div class="mobile-topbar">
+      <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <span class="mobile-logo">StadiumIQ 2026</span>
+      <div class="mobile-live-dot"></div>
+    </div>
+
+    <!-- ── Main Content ────────────────────────────── -->
+    <main class="main" id="main">
+
+      <!-- ═══ PANEL: DASHBOARD ═══ -->
+      <section id="panel-dashboard" class="panel active" aria-label="Dashboard">
+        <div class="dashboard-hero">
+          <div class="hero-particles" id="heroParticles"></div>
+          <div class="hero-content">
+            <div class="hero-badge"><i class="fas fa-futbol fa-spin-slow"></i> FIFA World Cup 2026</div>
+            <h1 class="hero-title">StadiumIQ <span class="hero-accent">2026</span></h1>
+            <p class="hero-subtitle">GenAI Operations Intelligence Platform</p>
+            <div class="hero-match" id="heroMatch">
+              <div class="match-teams">
+                <span class="team" id="heroHome"><i class="fas fa-circle-notch fa-spin" style="font-size:14px;color:var(--blue)"></i> Loading...</span>
+                <span class="match-vs" id="heroVs">VS</span>
+                <span class="team" id="heroAway"></span>
+              </div>
+              <div class="match-meta" id="heroMeta">Fetching live match data from Gemini AI…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" id="stat-fans">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statFans"><span class="loading-dash">—</span></div>
+              <div class="stat-label">Live Attendance</div>
+            </div>
+            <div class="stat-bar"><div class="stat-bar-fill" id="fanBarFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="stat-density">
+            <div class="stat-icon orange"><i class="fas fa-heat"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statDensity"><span class="loading-dash">—</span></div>
+              <div class="stat-label">Avg. Crowd Density</div>
+            </div>
+            <div class="stat-bar"><div class="stat-bar-fill orange" id="densityBarFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="stat-volunteers">
+            <div class="stat-icon green"><i class="fas fa-person-walking"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statVols"><span class="loading-dash">—</span></div>
+              <div class="stat-label">Active Volunteers</div>
+            </div>
+            <div class="stat-bar"><div class="stat-bar-fill green" id="volsBarFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="stat-weather">
+            <div class="stat-icon purple"><i class="fas fa-cloud-sun" id="weatherIcon"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statWeather"><span class="loading-dash">—</span></div>
+              <div class="stat-label" id="statWeatherLabel">Weather · Fetching...</div>
+            </div>
+            <div class="stat-bar"><div class="stat-bar-fill purple" id="weatherBarFill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Quick Actions -->
+          <div class="dash-card">
+            <div class="card-header"><i class="fas fa-bolt"></i> Quick Actions</div>
+            <div class="quick-actions-grid">
+              <button class="qa-btn" onclick="showPanel('fan-assistant')" id="qa-fan">
+                <i class="fas fa-robot"></i><span>Fan Assistant</span>
+              </button>
+              <button class="qa-btn" onclick="showPanel('crowd')" id="qa-crowd">
+                <i class="fas fa-users-viewfinder"></i><span>Crowd Intel</span>
+              </button>
+              <button class="qa-btn" onclick="showPanel('operations')" id="qa-ops">
+                <i class="fas fa-shield-halved"></i><span>Operations</span>
+              </button>
+              <button class="qa-btn" onclick="showPanel('navigation')" id="qa-nav">
+                <i class="fas fa-map-location-dot"></i><span>Navigate</span>
+              </button>
+              <button class="qa-btn" onclick="showPanel('transport')" id="qa-transport">
+                <i class="fas fa-train-subway"></i><span>Transport</span>
+              </button>
+              <button class="qa-btn" onclick="showPanel('volunteer')" id="qa-volunteer">
+                <i class="fas fa-hands-helping"></i><span>Volunteer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Alerts Feed -->
+          <div class="dash-card">
+            <div class="card-header"><i class="fas fa-bell"></i> Live Operations Feed</div>
+            <div class="alerts-feed" id="alertsFeed">
+              <div class="feed-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading live feed…</div>
+            </div>
+          </div>
+
+          <!-- Today's Matches -->
+          <div class="dash-card">
+            <div class="card-header"><i class="fas fa-calendar-day"></i> Today's Matches — WC 2026</div>
+            <div class="matches-list" id="matchesList">
+              <div class="feed-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading today's matches…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: FAN ASSISTANT ═══ -->
+      <section id="panel-fan-assistant" class="panel" aria-label="AI Fan Assistant">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon blue"><i class="fas fa-robot"></i></div>
+            <div>
+              <h2 class="panel-title">AI Fan Assistant</h2>
+              <p class="panel-subtitle">Multilingual — Powered by Google Gemini</p>
+            </div>
+          </div>
+          <div class="lang-selector">
+            <label for="chatLanguage" class="sr-only">Select Language</label>
+            <div class="lang-chips" id="langChips" role="group" aria-label="Language selection">
+              <button class="lang-chip active" data-lang="English" onclick="selectLang(this, 'English')" id="lang-en">🇺🇸 EN</button>
+              <button class="lang-chip" data-lang="Español" onclick="selectLang(this, 'Español')" id="lang-es">🇪🇸 ES</button>
+              <button class="lang-chip" data-lang="Français" onclick="selectLang(this, 'Français')" id="lang-fr">🇫🇷 FR</button>
+              <button class="lang-chip" data-lang="Deutsch" onclick="selectLang(this, 'Deutsch')" id="lang-de">🇩🇪 DE</button>
+              <button class="lang-chip" data-lang="Português" onclick="selectLang(this, 'Português')" id="lang-pt">🇧🇷 PT</button>
+              <button class="lang-chip" data-lang="Arabic" onclick="selectLang(this, 'Arabic')" id="lang-ar">🇸🇦 AR</button>
+              <button class="lang-chip" data-lang="Hindi" onclick="selectLang(this, 'Hindi')" id="lang-hi">🇮🇳 HI</button>
+              <button class="lang-chip" data-lang="Japanese" onclick="selectLang(this, 'Japanese')" id="lang-ja">🇯🇵 JA</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-welcome">
+              <div class="welcome-avatar"><i class="fas fa-robot"></i></div>
+              <div class="welcome-text">
+                <h3>Hello! I'm StadiumIQ</h3>
+                <p>Your FIFA World Cup 2026 AI assistant. Ask me anything about the stadium, matches, transportation, or how to make the most of your World Cup experience!</p>
+              </div>
+            </div>
+            <div class="suggested-prompts" id="suggestedPrompts">
+              <p class="prompts-label">Try asking:</p>
+              <div class="prompt-chips">
+                <button class="prompt-chip" onclick="sendSuggestedPrompt(this)" id="prompt-1">🍔 Where are the best food options?</button>
+                <button class="prompt-chip" onclick="sendSuggestedPrompt(this)" id="prompt-2">🎫 How do I find my seat?</button>
+                <button class="prompt-chip" onclick="sendSuggestedPrompt(this)" id="prompt-3">🚿 Where are the nearest restrooms?</button>
+                <button class="prompt-chip" onclick="sendSuggestedPrompt(this)" id="prompt-4">🏥 Where is the medical station?</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <input
+                type="text"
+                id="chatInput"
+                class="chat-input"
+                placeholder="Ask me anything about FIFA World Cup 2026..."
+                onkeydown="handleChatKey(event)"
+                aria-label="Chat message input"
+              />
+              <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()" aria-label="Send message">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: NAVIGATION ═══ -->
+      <section id="panel-navigation" class="panel" aria-label="Smart Navigation">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon purple"><i class="fas fa-map-location-dot"></i></div>
+            <div>
+              <h2 class="panel-title">Smart Navigation</h2>
+              <p class="panel-subtitle">AI-powered stadium wayfinding</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="form-card">
+            <h3 class="form-card-title"><i class="fas fa-sliders"></i> Navigation Request</h3>
+            <div class="form-group">
+              <label for="navStadium">Stadium</label>
+              <select id="navStadium" class="form-select">
+                <option>MetLife Stadium (NY/NJ)</option>
+                <option>SoFi Stadium (Los Angeles)</option>
+                <option>AT&T Stadium (Dallas)</option>
+                <option>Levi's Stadium (San Francisco)</option>
+                <option>Estadio Azteca (Mexico City)</option>
+                <option>Mercedes-Benz Stadium (Atlanta)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="navFrom">Starting Point</label>
+              <select id="navFrom" class="form-select">
+                <option value="Main Gate A — Ground Level">Main Gate A — Ground Level</option>
+                <option value="Gate B — North Entrance">Gate B — North Entrance</option>
+                <option value="Gate C — South Entrance">Gate C — South Entrance</option>
+                <option value="Parking Lot 3 — Shuttle Drop-off">Parking Lot 3 — Shuttle Drop-off</option>
+                <option value="Metro Station Exit — Gate E">Metro Station Exit — Gate E</option>
+                <option value="Lower Concourse — Section 104">Lower Concourse — Section 104</option>
+                <option value="Level 2 Concourse — West Side">Level 2 Concourse — West Side</option>
+                <option value="VIP Entrance — Gate V">VIP Entrance — Gate V</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="navTo">Destination</label>
+              <select id="navTo" class="form-select">
+                <option value="Section 112 — Row 15, Seat 22">Section 112 — Row 15, Seat 22</option>
+                <option value="VIP Lounge — Level 3 West">VIP Lounge — Level 3 West</option>
+                <option value="Family Zone — Section 140">Family Zone — Section 140</option>
+                <option value="Medical Center — Ground Level">Medical Center — Ground Level</option>
+                <option value="Food Court — Level 2">Food Court — Level 2</option>
+                <option value="Official FIFA Merchandise Store">Official FIFA Merchandise Store</option>
+                <option value="Press Box — Level 4">Press Box — Level 4</option>
+                <option value="Accessible Restroom — Section 108">Accessible Restroom — Section 108</option>
+                <option value="Fan Zone Plaza — Outside Gate A">Fan Zone Plaza — Outside Gate A</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="toggle-label">
+                <div class="toggle-info">
+                  <span>♿ Accessibility Mode</span>
+                  <small>Wheelchair-accessible routes only</small>
+                </div>
+                <label class="toggle" for="accessToggle">
+                  <input type="checkbox" id="accessToggle" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </label>
+            </div>
+            <button class="btn-primary" id="getDirectionsBtn" onclick="getNavigation()">
+              <i class="fas fa-route"></i> Get AI Directions
+            </button>
+          </div>
+
+          <div class="result-card" id="navResult">
+            <div class="result-placeholder">
+              <i class="fas fa-map-location-dot"></i>
+              <p>Your AI-generated directions will appear here</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: CROWD INTELLIGENCE ═══ -->
+      <section id="panel-crowd" class="panel" aria-label="Crowd Intelligence">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon orange"><i class="fas fa-users-viewfinder"></i></div>
+            <div>
+              <h2 class="panel-title">Crowd Intelligence</h2>
+              <p class="panel-subtitle">Real-time density analysis & AI recommendations</p>
+            </div>
+          </div>
+          <button class="btn-secondary" id="refreshCrowdBtn" onclick="analyzeCrowd()">
+            <i class="fas fa-rotate-right"></i> Analyze Now
+          </button>
+        </div>
+
+        <div class="crowd-layout">
+          <!-- Heatmap Canvas -->
+          <div class="heatmap-card">
+            <div class="heatmap-header">
+              <span>MetLife Stadium — Live Heatmap</span>
+              <div class="heatmap-legend">
+                <span class="legend-dot green"></span><span>Low</span>
+                <span class="legend-dot yellow"></span><span>Medium</span>
+                <span class="legend-dot orange"></span><span>High</span>
+                <span class="legend-dot red"></span><span>Over</span>
+              </div>
+            </div>
+            <canvas id="crowdCanvas" width="600" height="380" aria-label="Stadium crowd density heatmap"></canvas>
+          </div>
+
+          <!-- Section Table -->
+          <div class="section-table-card">
+            <div class="form-group">
+              <label for="matchPhase">Match Phase</label>
+              <select id="matchPhase" class="form-select">
+                <option value="Pre-match (90 min before)">Pre-match (90 min before)</option>
+                <option value="Gates Open (60 min before)">Gates Open (60 min before)</option>
+                <option value="Match in Progress (1st Half)" selected>Match in Progress (1st Half)</option>
+                <option value="Half-time">Half-time</option>
+                <option value="Match in Progress (2nd Half)">Match in Progress (2nd Half)</option>
+                <option value="Post-match (Fans Exiting)">Post-match (Fans Exiting)</option>
+              </select>
+            </div>
+            <div class="section-rows" id="sectionRows">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card wide" id="crowdResult">
+          <div class="result-placeholder">
+            <i class="fas fa-chart-mixed"></i>
+            <p>Click <strong>"Analyze Now"</strong> for AI crowd analysis & safety recommendations</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: TRANSPORT ═══ -->
+      <section id="panel-transport" class="panel" aria-label="Transport Planner">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon teal"><i class="fas fa-train-subway"></i></div>
+            <div>
+              <h2 class="panel-title">AI Transport Planner</h2>
+              <p class="panel-subtitle">Personalized journey to the stadium</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="form-card">
+            <h3 class="form-card-title"><i class="fas fa-sliders"></i> Journey Details</h3>
+            <div class="form-group">
+              <label for="transportStadium">Destination Stadium</label>
+              <select id="transportStadium" class="form-select">
+                <option>MetLife Stadium (East Rutherford, NJ)</option>
+                <option>SoFi Stadium (Inglewood, Los Angeles)</option>
+                <option>AT&T Stadium (Arlington, Dallas)</option>
+                <option>Levi's Stadium (Santa Clara, SF)</option>
+                <option>Hard Rock Stadium (Miami)</option>
+                <option>Mercedes-Benz Stadium (Atlanta)</option>
+                <option>NRG Stadium (Houston)</option>
+                <option>Arrowhead Stadium (Kansas City)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fanLocation">Your Current Location</label>
+              <input type="text" id="fanLocation" class="form-input" placeholder="e.g. Times Square, New York / Hotel name / Address" />
+            </div>
+            <div class="form-row">
+              <div class="form-group half">
+                <label for="matchDate">Match Date</label>
+                <input type="date" id="matchDate" class="form-input" />
+              </div>
+              <div class="form-group half">
+                <label for="kickoffTime">Kick-off Time</label>
+                <input type="time" id="kickoffTime" class="form-input" value="20:00" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Preferred Transport</label>
+              <div class="transport-options" id="transportOptions">
+                <button class="transport-opt active" data-mode="Metro/Subway" id="topt-metro" onclick="selectTransport(this)">
+                  <i class="fas fa-train-subway"></i><span>Metro</span>
+                </button>
+                <button class="transport-opt" data-mode="Bus" id="topt-bus" onclick="selectTransport(this)">
+                  <i class="fas fa-bus"></i><span>Bus</span>
+                </button>
+                <button class="transport-opt" data-mode="Rideshare/Taxi" id="topt-ride" onclick="selectTransport(this)">
+                  <i class="fas fa-car"></i><span>Rideshare</span>
+                </button>
+                <button class="transport-opt" data-mode="Park & Ride" id="topt-park" onclick="selectTransport(this)">
+                  <i class="fas fa-parking"></i><span>Park & Ride</span>
+                </button>
+              </div>
+            </div>
+            <button class="btn-primary" id="planTransportBtn" onclick="planTransport()">
+              <i class="fas fa-route"></i> Generate AI Travel Plan
+            </button>
+          </div>
+
+          <div class="result-card" id="transportResult">
+            <div class="result-placeholder">
+              <i class="fas fa-train-subway"></i>
+              <p>Your personalized travel plan will appear here</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: ACCESSIBILITY ═══ -->
+      <section id="panel-accessibility" class="panel" aria-label="Accessibility Hub">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon green"><i class="fas fa-universal-access"></i></div>
+            <div>
+              <h2 class="panel-title">Accessibility Hub</h2>
+              <p class="panel-subtitle">FIFA 2026's most inclusive World Cup ever</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="form-card">
+            <h3 class="form-card-title"><i class="fas fa-sliders"></i> Accessibility Request</h3>
+            <div class="form-group">
+              <label>Select Your Need</label>
+              <div class="need-grid" id="needGrid">
+                <button class="need-card" data-need="Wheelchair / Mobility Impairment" id="need-wheelchair" onclick="selectNeed(this)">
+                  <i class="fas fa-wheelchair"></i><span>Mobility</span>
+                </button>
+                <button class="need-card" data-need="Visual Impairment / Blindness" id="need-visual" onclick="selectNeed(this)">
+                  <i class="fas fa-eye-slash"></i><span>Visual</span>
+                </button>
+                <button class="need-card" data-need="Hearing Impairment / Deafness" id="need-hearing" onclick="selectNeed(this)">
+                  <i class="fas fa-ear-deaf"></i><span>Hearing</span>
+                </button>
+                <button class="need-card" data-need="Cognitive / Neurodivergent Support" id="need-cognitive" onclick="selectNeed(this)">
+                  <i class="fas fa-brain"></i><span>Cognitive</span>
+                </button>
+                <button class="need-card" data-need="Elderly Fan Assistance (75+)" id="need-elderly" onclick="selectNeed(this)">
+                  <i class="fas fa-person-cane"></i><span>Elderly</span>
+                </button>
+                <button class="need-card" data-need="Pregnant Fan Assistance" id="need-pregnant" onclick="selectNeed(this)">
+                  <i class="fas fa-person-pregnant"></i><span>Pregnant</span>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="accLocation">Your Current Location</label>
+              <input type="text" id="accLocation" class="form-input" placeholder="e.g. Gate A, Section 110, Parking Lot 2..." />
+            </div>
+            <div class="form-group">
+              <label for="accStadium">Stadium</label>
+              <select id="accStadium" class="form-select">
+                <option>MetLife Stadium (NY/NJ)</option>
+                <option>SoFi Stadium (Los Angeles)</option>
+                <option>AT&T Stadium (Dallas)</option>
+                <option>Estadio Azteca (Mexico City)</option>
+              </select>
+            </div>
+            <button class="btn-primary" id="getAccBtn" onclick="getAccessibility()">
+              <i class="fas fa-hands-helping"></i> Get AI Accessibility Guide
+            </button>
+          </div>
+
+          <div class="result-card" id="accResult">
+            <div class="result-placeholder">
+              <i class="fas fa-universal-access"></i>
+              <p>Select your accessibility need to get a personalized AI assistance guide</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: SUSTAINABILITY ═══ -->
+      <section id="panel-sustainability" class="panel" aria-label="Sustainability">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon leaf"><i class="fas fa-leaf"></i></div>
+            <div>
+              <h2 class="panel-title">Sustainability Intelligence</h2>
+              <p class="panel-subtitle">FIFA 2026 Green Goals — 30% Carbon Reduction Target</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sustainability-layout">
+          <div class="form-card">
+            <h3 class="form-card-title"><i class="fas fa-sliders"></i> Today's Metrics</h3>
+            <div class="form-group">
+              <label for="susStadium">Stadium</label>
+              <select id="susStadium" class="form-select">
+                <option>MetLife Stadium (NY/NJ)</option>
+                <option>SoFi Stadium (Los Angeles)</option>
+                <option>AT&T Stadium (Dallas)</option>
+              </select>
+            </div>
+            <div class="metric-sliders">
+              <div class="metric-slider-group">
+                <label>⚡ Energy Consumption: <strong id="energyVal">2,400</strong> MWh</label>
+                <input type="range" id="energySlider" class="metric-slider" min="800" max="5000" value="2400" oninput="updateMetricVal('energy', this.value)" />
+              </div>
+              <div class="metric-slider-group">
+                <label>💧 Water Usage: <strong id="waterVal">850,000</strong> gallons</label>
+                <input type="range" id="waterSlider" class="metric-slider" min="100000" max="2000000" value="850000" oninput="updateMetricVal('water', this.value)" />
+              </div>
+              <div class="metric-slider-group">
+                <label>🗑️ Waste Generated: <strong id="wasteVal">18</strong> metric tons</label>
+                <input type="range" id="wasteSlider" class="metric-slider" min="5" max="60" value="18" oninput="updateMetricVal('waste', this.value)" />
+              </div>
+              <div class="metric-slider-group">
+                <label>♻️ Recycling Rate: <strong id="recyclingVal">62</strong>%</label>
+                <input type="range" id="recyclingSlider" class="metric-slider green" min="0" max="100" value="62" oninput="updateMetricVal('recycling', this.value)" />
+              </div>
+              <div class="metric-slider-group">
+                <label>👥 Attendance: <strong id="attendanceVal">75,000</strong> fans</label>
+                <input type="range" id="attendanceSlider" class="metric-slider" min="10000" max="90000" value="75000" oninput="updateMetricVal('attendance', this.value)" />
+              </div>
+            </div>
+            <button class="btn-primary" id="getSusBtn" onclick="getSustainability()">
+              <i class="fas fa-leaf"></i> Generate AI Sustainability Report
+            </button>
+          </div>
+
+          <div class="sus-gauges">
+            <div class="gauge-card">
+              <div class="gauge-ring" id="gaugeEnergy">
+                <svg viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                  <circle class="gauge-fill orange-stroke" cx="50" cy="50" r="40" id="gaugeFillEnergy" />
+                </svg>
+                <div class="gauge-label">
+                  <span class="gauge-value" id="gaugeEnergyVal">72%</span>
+                  <span class="gauge-name">Energy</span>
+                </div>
+              </div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-ring" id="gaugeWater">
+                <svg viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                  <circle class="gauge-fill blue-stroke" cx="50" cy="50" r="40" id="gaugeFillWater" />
+                </svg>
+                <div class="gauge-label">
+                  <span class="gauge-value" id="gaugeWaterVal">58%</span>
+                  <span class="gauge-name">Water</span>
+                </div>
+              </div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-ring" id="gaugeRecycle">
+                <svg viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                  <circle class="gauge-fill green-stroke" cx="50" cy="50" r="40" id="gaugeFillRecycle" />
+                </svg>
+                <div class="gauge-label">
+                  <span class="gauge-value" id="gaugeRecycleVal">62%</span>
+                  <span class="gauge-name">Recycling</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card wide" id="susResult">
+          <div class="result-placeholder">
+            <i class="fas fa-leaf"></i>
+            <p>Adjust metrics above and click <strong>"Generate AI Sustainability Report"</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: OPERATIONS ═══ -->
+      <section id="panel-operations" class="panel" aria-label="Operations Command">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon red"><i class="fas fa-shield-halved"></i></div>
+            <div>
+              <h2 class="panel-title">Operations Command</h2>
+              <p class="panel-subtitle">AI-powered real-time incident response for staff</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="form-card">
+            <h3 class="form-card-title"><i class="fas fa-triangle-exclamation"></i> Incident Report</h3>
+            <div class="form-group">
+              <label>Incident Type</label>
+              <div class="incident-grid" id="incidentGrid">
+                <button class="incident-card" data-incident="Medical Emergency" id="inc-medical" onclick="selectIncident(this)">
+                  <i class="fas fa-kit-medical"></i><span>Medical</span>
+                </button>
+                <button class="incident-card" data-incident="Crowd Surge / Overcrowding" id="inc-crowd" onclick="selectIncident(this)">
+                  <i class="fas fa-people-arrows"></i><span>Crowd Surge</span>
+                </button>
+                <button class="incident-card" data-incident="Security Breach / Unauthorized Access" id="inc-security" onclick="selectIncident(this)">
+                  <i class="fas fa-user-secret"></i><span>Security</span>
+                </button>
+                <button class="incident-card" data-incident="Fire / Smoke Detection" id="inc-fire" onclick="selectIncident(this)">
+                  <i class="fas fa-fire"></i><span>Fire / Smoke</span>
+                </button>
+                <button class="incident-card" data-incident="Technical Failure (PA/Display/Power)" id="inc-tech" onclick="selectIncident(this)">
+                  <i class="fas fa-microchip"></i><span>Technical</span>
+                </button>
+                <button class="incident-card" data-incident="Lost Person / Unaccompanied Child" id="inc-lost" onclick="selectIncident(this)">
+                  <i class="fas fa-child"></i><span>Lost Person</span>
+                </button>
+                <button class="incident-card" data-incident="Severe Weather Warning" id="inc-weather" onclick="selectIncident(this)">
+                  <i class="fas fa-cloud-bolt"></i><span>Weather</span>
+                </button>
+                <button class="incident-card" data-incident="Fan Disturbance / Altercation" id="inc-disturbance" onclick="selectIncident(this)">
+                  <i class="fas fa-handshake-slash"></i><span>Disturbance</span>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Severity Level</label>
+              <div class="severity-row" id="severityRow">
+                <button class="sev-btn" data-sev="Low" id="sev-low" onclick="selectSeverity(this)">🟢 Low</button>
+                <button class="sev-btn active" data-sev="Medium" id="sev-medium" onclick="selectSeverity(this)">🟡 Medium</button>
+                <button class="sev-btn" data-sev="High" id="sev-high" onclick="selectSeverity(this)">🟠 High</button>
+                <button class="sev-btn" data-sev="Critical" id="sev-critical" onclick="selectSeverity(this)">🔴 Critical</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="incidentLocation">Incident Location</label>
+              <input type="text" id="incidentLocation" class="form-input" placeholder="e.g. Section 118, Gate B North, Level 2 Concourse..." />
+            </div>
+            <div class="form-group">
+              <label for="opsStadium">Stadium</label>
+              <select id="opsStadium" class="form-select">
+                <option>MetLife Stadium (NY/NJ)</option>
+                <option>SoFi Stadium (Los Angeles)</option>
+                <option>AT&T Stadium (Dallas)</option>
+              </select>
+            </div>
+            <button class="btn-primary red-btn" id="getProtocolBtn" onclick="getOperations()">
+              <i class="fas fa-siren-on"></i> Generate Response Protocol
+            </button>
+          </div>
+
+          <div class="result-card" id="opsResult">
+            <div class="result-placeholder">
+              <i class="fas fa-shield-halved"></i>
+              <p>Select an incident type and location to generate an AI response protocol</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PANEL: VOLUNTEER HUB ═══ -->
+      <section id="panel-volunteer" class="panel" aria-label="Volunteer Hub">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon gold"><i class="fas fa-hands-helping"></i></div>
+            <div>
+              <h2 class="panel-title">Volunteer Hub</h2>
+              <p class="panel-subtitle">AI-generated match-day briefings for FIFA 2026 volunteers</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="form-card">
+            <h3 class="form-card-title"><i class="fas fa-sliders"></i> Volunteer Profile</h3>
+            <div class="form-group">
+              <label>Select Your Role</label>
+              <div class="role-grid" id="roleGrid">
+                <button class="role-card" data-role="Gate Security & Access Control" id="role-security" onclick="selectRole(this)">
+                  <i class="fas fa-shield-halved"></i><span>Security</span>
+                </button>
+                <button class="role-card" data-role="Fan Experience & Hospitality" id="role-fan" onclick="selectRole(this)">
+                  <i class="fas fa-star"></i><span>Fan Experience</span>
+                </button>
+                <button class="role-card" data-role="Medical & First Aid Support" id="role-medical" onclick="selectRole(this)">
+                  <i class="fas fa-kit-medical"></i><span>Medical</span>
+                </button>
+                <button class="role-card" data-role="Transportation & Shuttle Coordination" id="role-transport" onclick="selectRole(this)">
+                  <i class="fas fa-bus"></i><span>Transport</span>
+                </button>
+                <button class="role-card" data-role="Accessibility Support Specialist" id="role-access" onclick="selectRole(this)">
+                  <i class="fas fa-universal-access"></i><span>Accessibility</span>
+                </button>
+                <button class="role-card" data-role="Technical Operations & AV Support" id="role-tech" onclick="selectRole(this)">
+                  <i class="fas fa-microchip"></i><span>Technical</span>
+                </button>
+                <button class="role-card" data-role="Food & Beverage Operations" id="role-food" onclick="selectRole(this)">
+                  <i class="fas fa-burger"></i><span>Food & Bev</span>
+                </button>
+                <button class="role-card" data-role="Media & Press Liaison" id="role-media" onclick="selectRole(this)">
+                  <i class="fas fa-camera"></i><span>Media</span>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="volZone">Assigned Zone / Area</label>
+              <select id="volZone" class="form-select">
+                <option value="North Gate Entry — Gates A & B">North Gate Entry — Gates A & B</option>
+                <option value="South Gate — Gate C & D">South Gate — Gate C & D</option>
+                <option value="VIP & Premium Areas — Level 3">VIP & Premium Areas — Level 3</option>
+                <option value="Lower Bowl — Sections 100-115">Lower Bowl — Sections 100-115</option>
+                <option value="Family Zone — Section 140-145">Family Zone — Section 140-145</option>
+                <option value="Food Court — Level 2">Food Court — Level 2</option>
+                <option value="Parking & Shuttle Area">Parking & Shuttle Area</option>
+                <option value="Fan Zone Plaza — Outside">Fan Zone Plaza — Outside</option>
+                <option value="Press Box & Media Center">Press Box & Media Center</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="volMatch">Match</label>
+              <input type="text" id="volMatch" class="form-input" placeholder="e.g. Brazil vs Argentina — Group C — MetLife" value="Brazil vs Argentina — Group C — MetLife Stadium" />
+            </div>
+            <div class="form-group">
+              <label for="volExperience">Experience Level</label>
+              <select id="volExperience" class="form-select">
+                <option value="First-time volunteer">First-time volunteer</option>
+                <option value="1-2 events experience">1–2 events experience</option>
+                <option value="FIFA 2022/2023 World Cup volunteer">FIFA 2022/2023 World Cup volunteer</option>
+                <option value="Experienced (5+ major events)">Experienced (5+ major events)</option>
+              </select>
+            </div>
+            <button class="btn-primary gold-btn" id="getBriefingBtn" onclick="generateBriefing()">
+              <i class="fas fa-file-lines"></i> Generate AI Briefing
+            </button>
+          </div>
+
+          <div class="result-card" id="volResult">
+            <div class="result-placeholder">
+              <i class="fas fa-hands-helping"></i>
+              <p>Select your role and zone to generate your personalized AI match-day briefing</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-text" id="loadingText">Analyzing with Gemini AI...</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
